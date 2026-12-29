@@ -5,14 +5,53 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  
+
   body {
-    @apply min-h-screen bg-slate-50 text-slate-800 text-sm md:text-base;
+    @apply min-h-screen bg-[#f8fafc] text-slate-800 text-sm md:text-[15px];
   }
 }
 
-/* Custom scrollbars */
+@layer utilities {
+  .bg-dot-grid {
+    background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .bg-dot-grid-dark {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .bg-hero-mesh {
+    background:
+      radial-gradient(60% 50% at 18% 12%, rgba(99, 102, 241, 0.14) 0%, transparent 65%),
+      radial-gradient(50% 45% at 84% 18%, rgba(124, 58, 237, 0.13) 0%, transparent 65%),
+      radial-gradient(45% 40% at 52% 85%, rgba(14, 165, 233, 0.08) 0%, transparent 70%);
+  }
+
+  .bg-dark-mesh {
+    background:
+      radial-gradient(55% 60% at 15% 10%, rgba(79, 70, 229, 0.28) 0%, transparent 60%),
+      radial-gradient(45% 55% at 88% 85%, rgba(124, 58, 237, 0.24) 0%, transparent 60%),
+      #0b1120;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600;
+  }
+
+  .text-gradient-light {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-300 via-sky-200 to-violet-300;
+  }
+
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-xl border border-white/80 shadow-soft;
+  }
+}
+
+/* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

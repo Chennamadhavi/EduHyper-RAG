@@ -503,6 +503,7 @@ class SemanticRetriever:
         # Build Chroma query
         # =====================================================
 
+        fetch_limit = max(int(top_k) * 3, 10)
         query_kwargs: Dict[
             str,
             Any,
@@ -510,9 +511,7 @@ class SemanticRetriever:
             "query_texts": [
                 query
             ],
-            "n_results": int(
-                top_k
-            ),
+            "n_results": fetch_limit,
         }
 
         if where_filter:
@@ -712,4 +711,8 @@ class SemanticRetriever:
                 "without a metadata filter."
             )
 
-        return retrieved_chunks
+        # Prioritize meaningful chunks over tiny header/footer artifacts (< 80 chars)
+        meaningful = [c for c in retrieved_chunks if len(c.content.strip()) >= 80]
+        final_chunks = meaningful[:top_k] if meaningful else retrieved_chunks[:top_k]
+
+        return final_chunks

@@ -44,8 +44,9 @@ class EduExplainabilityEngine:
         confidence = float(answer_result.get("confidence", 0.0))
 
         # Determine confidence level
-        if not verified_state.get("is_sufficient", False) or confidence == 0.0:
-            confidence_level = "Refused"
+        if not verified_state.get("is_sufficient", False) or confidence == 0.0 or "insufficient evidence" in answer_text.lower():
+            confidence_level = "Low"
+            confidence = 0.0
         elif confidence >= 0.75:
             confidence_level = "High"
         elif confidence >= 0.50:

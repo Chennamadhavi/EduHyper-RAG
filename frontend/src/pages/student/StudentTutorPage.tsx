@@ -53,8 +53,9 @@ export const StudentTutorPage: React.FC = () => {
   const [isInitializing, setIsInitializing] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Expanded chunk accordion states
+  // Expanded chunk accordion & concept chip states
   const [expandedChunks, setExpandedChunks] = useState<Record<string, boolean>>({});
+  const [expandedConcepts, setExpandedConcepts] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     loadInitialData();
@@ -178,10 +179,13 @@ export const StudentTutorPage: React.FC = () => {
           </Badge>
         );
       case 'UNSUPPORTED':
+      case 'INSUFFICIENT':
+      case 'REJECT_INSUFFICIENT':
+      case 'REFUSED':
         return (
           <Badge variant="danger" size="sm" className="font-semibold">
             <XCircle className="w-3.5 h-3.5 text-red-600" />
-            UNSUPPORTED
+            NOT IN DOCUMENT
           </Badge>
         );
       default:
@@ -309,50 +313,55 @@ export const StudentTutorPage: React.FC = () => {
       )}
 
       {/* Chat Workspace */}
-      <Card className="border border-slate-200">
-        <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-              <Bot className="w-4 h-4" />
+      <Card className="border border-slate-200/80 shadow-glow">
+        <div className="p-4 sm:px-6 bg-gradient-to-r from-slate-900 via-[#0f172a] to-indigo-950 text-white flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30">
+              <Bot className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-800">EduHyper-RAG Multi-Agent Tutor</div>
-              <div className="text-[10px] text-slate-500">
-                Phase 4–8 Verified Answers • Zero Unverified Claims
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                EduHyper-RAG Multi-Agent Tutor
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-soft" /> Ready
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-400">
+                Phase 4–8 Verified Answers • Traceable PDF Citations
               </div>
             </div>
           </div>
           {messages.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setMessages([])}
-              leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-colors"
             >
-              Clear Session
-            </Button>
+              <RotateCcw className="w-3.5 h-3.5" /> Clear Session
+            </button>
           )}
         </div>
 
-        <CardContent className="p-6 space-y-6 min-h-[380px] flex flex-col justify-between">
+        <CardContent className="p-6 space-y-6 min-h-[420px] flex flex-col justify-between bg-slate-50/40">
           {/* Messages Container */}
           <div className="space-y-6 overflow-y-auto">
             {messages.length === 0 && (
-              <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200 text-sm text-blue-900 max-w-xl">
-                <p className="font-semibold mb-1 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-blue-600" /> Welcome to your AI Tutor!
+              <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-50 via-white to-violet-50 border border-indigo-100 text-sm text-indigo-950 max-w-2xl mx-auto text-center shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md shadow-indigo-500/25">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <p className="font-extrabold text-base text-slate-900 mb-1.5">
+                  Ask anything from your course PDFs
                 </p>
-                <p className="text-xs text-blue-700 leading-relaxed mb-2">
-                  Select a document from your course above, pick a sample prompt or ask any question. The tutor uses
-                  high-order hypergraph relationships and agentic verification to prove every answer factually.
+                <p className="text-xs text-slate-600 leading-relaxed mb-4 max-w-lg mx-auto">
+                  Select a course document above, click a sample question, or type your own. Every response is checked line-by-line against your uploaded material.
                 </p>
-                <p className="text-[11px] text-blue-600 font-medium">
-                  • Phase 4: Hybrid Semantic & Hypergraph Retrieval
-                  <br />• Phase 5: LangGraph Verification Iterations
-                  <br />• Phase 6: Grounded Educational Answer Synthesis
-                  <br />• Phase 7: Line-by-Line Claim Verification & Hallucination Checking
-                  <br />• Phase 8: Explanatory Evidence Citations
-                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-indigo-100 text-indigo-700">Hybrid Retrieval</span>
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-violet-100 text-violet-700">LangGraph Agents</span>
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-emerald-100 text-emerald-700">Claim Auditing</span>
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-sky-100 text-sky-700">Exact Citations</span>
+                </div>
               </div>
             )}
 
@@ -361,9 +370,9 @@ export const StudentTutorPage: React.FC = () => {
                 {/* User Message */}
                 {msg.sender === 'user' ? (
                   <div className="flex justify-end">
-                    <div className="bg-blue-600 text-white rounded-2xl rounded-tr-xs px-4 py-3 max-w-xl text-sm shadow-xs">
-                      <p className="font-normal leading-relaxed">{msg.text}</p>
-                      <span className="block text-[10px] text-blue-200 text-right mt-1.5">
+                    <div className="bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-xl text-sm shadow-md shadow-indigo-500/15">
+                      <p className="font-medium leading-relaxed">{msg.text}</p>
+                      <span className="block text-[10px] text-indigo-100/80 text-right mt-1.5">
                         {msg.timestamp}
                       </span>
                     </div>
@@ -371,7 +380,7 @@ export const StudentTutorPage: React.FC = () => {
                 ) : (
                   /* Tutor Message with Full Verification & Explainability Card */
                   <div className="flex justify-start">
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-tl-xs p-5 max-w-3xl space-y-4 shadow-xs">
+                    <div className="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm p-5 max-w-3xl space-y-4 shadow-soft">
                       {/* Header with Verification Status */}
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
                         <div className="flex items-center gap-2">
@@ -385,14 +394,29 @@ export const StudentTutorPage: React.FC = () => {
                             <span className="text-slate-500 text-[11px]">Grounded:</span>
                             <div className="w-20 bg-slate-200 rounded-full h-2 overflow-hidden">
                               <div
-                                className="bg-emerald-500 h-2 rounded-full"
+                                className={`${
+                                  msg.tutorResponse.support_score >= 0.7
+                                    ? 'bg-emerald-500'
+                                    : msg.tutorResponse.support_score > 0
+                                    ? 'bg-amber-500'
+                                    : 'bg-red-400'
+                                } h-2 rounded-full`}
                                 style={{ width: `${Math.round(msg.tutorResponse.support_score * 100)}%` }}
                               />
                             </div>
                             <span className="font-semibold text-slate-700 text-[11px]">
                               {Math.round(msg.tutorResponse.support_score * 100)}%
                             </span>
-                            <Badge variant="purple" size="sm">
+                            <Badge
+                              variant={
+                                msg.tutorResponse.confidence_level === 'High'
+                                  ? 'purple'
+                                  : msg.tutorResponse.confidence_level === 'Medium'
+                                  ? 'warning'
+                                  : 'danger'
+                              }
+                              size="sm"
+                            >
                               {msg.tutorResponse.confidence_level} Confidence
                             </Badge>
                           </div>
@@ -416,24 +440,43 @@ export const StudentTutorPage: React.FC = () => {
                       )}
 
                       {/* Retrieved Concepts & Hyperedges Tags */}
-                      {msg.tutorResponse?.retrieved_concepts && msg.tutorResponse.retrieved_concepts.length > 0 && (
-                        <div className="pt-2 border-t border-slate-200/60">
-                          <div className="text-[11px] font-semibold text-slate-500 mb-1.5 flex items-center gap-1">
-                            <Layers className="w-3 h-3 text-purple-600" />
-                            Supporting Hypergraph Concepts:
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {msg.tutorResponse.retrieved_concepts.map((concept, cIdx) => (
-                              <span
-                                key={cIdx}
-                                className="text-[11px] bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-md font-medium"
-                              >
-                                #{concept}
+                      {msg.tutorResponse?.retrieved_concepts && msg.tutorResponse.retrieved_concepts.length > 0 && (() => {
+                        const allConcepts = msg.tutorResponse.retrieved_concepts;
+                        const showAll = !!expandedConcepts[msg.id];
+                        const visible = showAll ? allConcepts : allConcepts.slice(0, 12);
+                        const remaining = allConcepts.length - 12;
+                        return (
+                          <div className="pt-2 border-t border-slate-200/60">
+                            <div className="text-[11px] font-semibold text-slate-500 mb-1.5 flex items-center justify-between">
+                              <span className="flex items-center gap-1">
+                                <Layers className="w-3 h-3 text-violet-600" />
+                                Supporting Hypergraph Concepts ({allConcepts.length}):
                               </span>
-                            ))}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {visible.map((concept, cIdx) => (
+                                <span
+                                  key={cIdx}
+                                  className="text-[11px] bg-violet-50 text-violet-700 border border-violet-200/80 px-2.5 py-0.5 rounded-full font-medium"
+                                >
+                                  #{concept}
+                                </span>
+                              ))}
+                              {remaining > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedConcepts((prev) => ({ ...prev, [msg.id]: !prev[msg.id] }))
+                                  }
+                                  className="text-[11px] bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 px-2.5 py-0.5 rounded-full font-semibold transition-colors"
+                                >
+                                  {showAll ? 'Show less' : `+${remaining} more`}
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
 
                       {/* Evidence Citations / Chunks Accordion */}
                       {msg.tutorResponse?.retrieved_chunk_details && msg.tutorResponse.retrieved_chunk_details.length > 0 && (

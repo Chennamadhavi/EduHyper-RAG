@@ -97,7 +97,7 @@ class HybridRetriever:
     def retrieve(
         self,
         query: str,
-        top_k_semantic: int = 3,
+        top_k_semantic: int = 6,
         top_k_hyperedges: int = 5,
         doc_id: Optional[str] = None,
         course_id: Optional[str] = None,

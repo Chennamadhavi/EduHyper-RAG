@@ -13,14 +13,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ initialRole }) => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Derive role based on URL route or initialRole
   const currentRole: UserRole = location.pathname.startsWith('/teacher')
     ? 'teacher'
     : location.pathname.startsWith('/student')
     ? 'student'
     : initialRole || 'student';
 
-  // Handle switching views between teacher and student
   const handleRoleSwitch = (newRole: UserRole) => {
     if (newRole === 'teacher') {
       navigate('/teacher/dashboard');
@@ -29,14 +27,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ initialRole }) => {
     }
   };
 
-  // Close sidebar automatically on route change
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex">
-      {/* Sidebar */}
+    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex">
       <Sidebar
         role={currentRole}
         isOpen={sidebarOpen}
@@ -44,7 +40,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ initialRole }) => {
         onRoleSwitch={handleRoleSwitch}
       />
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64 transition-all duration-300">
         <Navbar
           role={currentRole}

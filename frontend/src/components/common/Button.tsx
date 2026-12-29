@@ -20,20 +20,26 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none';
+  const baseStyles =
+    'inline-flex items-center justify-center font-semibold tracking-[-0.01em] transition-all duration-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 select-none';
 
   const variantStyles = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 shadow-sm',
-    secondary: 'bg-slate-100 text-slate-800 hover:bg-slate-200 focus:ring-slate-400 border border-slate-200',
-    outline: 'bg-transparent text-blue-600 border border-blue-600 hover:bg-blue-50 focus:ring-blue-500',
-    ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:ring-slate-400',
-    danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 shadow-sm',
+    primary:
+      'bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 text-white hover:from-indigo-500 hover:via-blue-500 hover:to-violet-500 focus:ring-indigo-500 shadow-md shadow-indigo-500/20 hover:shadow-lg hover:shadow-indigo-500/30',
+    secondary:
+      'bg-white text-slate-800 hover:bg-slate-50 hover:text-indigo-700 focus:ring-slate-300 border border-slate-200 shadow-xs hover:border-slate-300',
+    outline:
+      'bg-transparent text-indigo-600 border border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50/70 focus:ring-indigo-500',
+    ghost:
+      'bg-transparent text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 focus:ring-slate-300',
+    danger:
+      'bg-gradient-to-r from-rose-600 to-red-600 text-white hover:from-rose-500 hover:to-red-500 focus:ring-red-500 shadow-sm shadow-red-500/20',
   };
 
   const sizeStyles = {
-    sm: 'text-xs px-2.5 py-1.5 gap-1.5',
-    md: 'text-sm px-4 py-2 gap-2',
-    lg: 'text-base px-5 py-2.5 gap-2.5',
+    sm: 'text-xs px-3 py-1.5 gap-1.5 rounded-lg',
+    md: 'text-sm px-4 py-2.5 gap-2',
+    lg: 'text-[15px] px-6 py-3 gap-2.5',
   };
 
   return (

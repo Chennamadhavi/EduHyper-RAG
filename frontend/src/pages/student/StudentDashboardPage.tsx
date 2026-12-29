@@ -10,180 +10,192 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import PageHeader from '../../components/common/PageHeader';
 import Card, { CardContent, CardHeader, CardTitle, CardDescription } from '../../components/common/Card';
-import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import analyticsService from '../../services/analyticsService';
 import { StudentProgressResponse } from '../../types/analytics';
+import { useAuth } from '../../hooks/useAuth';
 
 export const StudentDashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const [progress, setProgress] = useState<StudentProgressResponse | null>(null);
 
   useEffect(() => {
     analyticsService.getStudentProgress().then(setProgress).catch(() => null);
   }, []);
 
+  const statCards = [
+    {
+      label: 'Questions Asked',
+      value: progress ? progress.total_queries : '—',
+      sub: 'Tutor sessions logged',
+      icon: HelpCircle,
+      iconBg: 'bg-indigo-50 text-indigo-600',
+      valueColor: 'text-slate-900',
+      bar: 'from-indigo-500 to-blue-500',
+    },
+    {
+      label: 'Enrolled Courses',
+      value: progress ? progress.enrolled_courses_count : '—',
+      sub: 'Active curricula',
+      icon: BookOpen,
+      iconBg: 'bg-violet-50 text-violet-600',
+      valueColor: 'text-violet-700',
+      bar: 'from-violet-500 to-purple-500',
+    },
+    {
+      label: 'Avg Grounding',
+      value: progress ? `${Math.round(progress.avg_support_score * 100)}%` : '—',
+      sub: 'Factual support score',
+      icon: ShieldCheck,
+      iconBg: 'bg-emerald-50 text-emerald-600',
+      valueColor: 'text-emerald-700',
+      bar: 'from-emerald-500 to-teal-500',
+    },
+    {
+      label: 'Verified Rate',
+      value: progress ? `${progress.verified_rate_pct.toFixed(0)}%` : '—',
+      sub: 'Hallucination-free answers',
+      icon: TrendingUp,
+      iconBg: 'bg-amber-50 text-amber-600',
+      valueColor: 'text-amber-700',
+      bar: 'from-amber-500 to-orange-500',
+    },
+  ];
+
+  const modules = [
+    {
+      title: 'AI Tutor Workspace',
+      description: 'Ask questions grounded strictly in course PDFs with verifiable hypergraph citations.',
+      to: '/student/tutor',
+      cta: 'Open Tutor',
+      badge: 'Core AI',
+      badgeVariant: 'primary' as const,
+      icon: Bot,
+      iconBg: 'bg-indigo-50 text-indigo-600',
+    },
+    {
+      title: 'My Enrolled Courses',
+      description: 'Browse available courses, enroll instantly, and access verified textbook documents.',
+      to: '/student/courses',
+      cta: 'View Courses',
+      badge: 'Curriculum',
+      badgeVariant: 'outline' as const,
+      icon: BookOpen,
+      iconBg: 'bg-sky-50 text-sky-600',
+    },
+    {
+      title: 'Question History',
+      description: 'Revisit past tutoring explanations, confidence scores, and cited source chunks.',
+      to: '/student/history',
+      cta: 'View History',
+      badge: 'Archive',
+      badgeVariant: 'outline' as const,
+      icon: History,
+      iconBg: 'bg-violet-50 text-violet-600',
+    },
+    {
+      title: 'Learning Progress',
+      description: 'Track your concept grounding accuracy, verified rate, and study momentum.',
+      to: '/student/progress',
+      cta: 'View Progress',
+      badge: 'Mastery',
+      badgeVariant: 'success' as const,
+      icon: TrendingUp,
+      iconBg: 'bg-emerald-50 text-emerald-600',
+    },
+  ];
+
   return (
-    <div className="space-y-6 max-w-7xl">
-      <PageHeader
-        title="Student Dashboard"
-        description="Personalized AI tutoring workspace, enrolled curriculum courses, and learning analytics."
-        breadcrumbs={[{ label: 'Student' }, { label: 'Dashboard' }]}
-        badge={<Badge variant="purple">Learner Portal</Badge>}
-        actions={
-          <Link to="/student/tutor">
-            <Button size="sm" leftIcon={<Sparkles className="w-4 h-4" />}>
-              Ask AI Tutor
-            </Button>
-          </Link>
-        }
-      />
-
-      {/* Live Operational Metrics Ribbon */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="border border-slate-200">
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-slate-500 flex items-center gap-1">
-              <HelpCircle className="w-3.5 h-3.5 text-blue-600" />
-              Questions Asked
-            </div>
-            <div className="text-2xl font-bold text-slate-900 mt-1">
-              {progress ? progress.total_queries : '—'}
-            </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Tutor sessions logged</div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200">
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-slate-500 flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5 text-purple-600" />
-              Enrolled Courses
-            </div>
-            <div className="text-2xl font-bold text-purple-700 mt-1">
-              {progress ? progress.enrolled_courses_count : '—'}
-            </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Active curricula</div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200">
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-slate-500 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              Avg Grounding
-            </div>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">
-              {progress ? `${Math.round(progress.avg_support_score * 100)}%` : '—'}
-            </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Factual support accuracy</div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200">
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-slate-500 flex items-center gap-1">
-              <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
-              Verified Answers
-            </div>
-            <div className="text-2xl font-bold text-amber-700 mt-1">
-              {progress ? `${progress.verified_rate_pct.toFixed(0)}%` : '—'}
-            </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Zero hallucination rate</div>
-          </CardContent>
-        </Card>
+    <div className="space-y-7 max-w-7xl animate-fade-in-up">
+      {/* Welcome Hero Banner */}
+      <div className="relative rounded-3xl bg-dark-mesh text-white p-7 sm:p-9 overflow-hidden shadow-glow-lg border border-slate-800">
+        <div className="absolute inset-0 bg-dot-grid-dark opacity-40 pointer-events-none" />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-[11px] font-bold uppercase tracking-wider text-violet-200">
+              <Sparkles className="w-3.5 h-3.5" /> Learner Hub
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Welcome back, <span className="text-gradient-light">{user?.username || 'Student'}</span>
+            </h1>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Your personalized AI tutor is ready. Pick a course document and get grounded, hallucination-verified explanations with exact PDF citations.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <Link to="/student/tutor">
+              <button className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 shadow-lg transition-all active:scale-[0.98]">
+                <Sparkles className="w-4 h-4 text-violet-600" />
+                Ask AI Tutor
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </Link>
+          </div>
+        </div>
       </div>
 
-      {/* Student Module Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card hover>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
-                <Bot className="w-5 h-5" />
-              </div>
-              <Badge variant="primary" size="sm">Core Feature</Badge>
-            </div>
-            <CardTitle className="mt-3">AI Tutor Workspace</CardTitle>
-            <CardDescription>
-              Ask questions grounded strictly in course materials with verifiable citations.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Link to="/student/tutor">
-              <Button variant="ghost" size="sm" className="w-full justify-between" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                Open Tutor
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      {/* Live Metrics Ribbon */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map((s, idx) => {
+          const Icon = s.icon;
+          return (
+            <Card key={idx} className="relative overflow-hidden">
+              <div className={`h-1 w-full bg-gradient-to-r ${s.bar}`} />
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-semibold text-slate-500">{s.label}</span>
+                  <div className={`w-8 h-8 rounded-xl ${s.iconBg} flex items-center justify-center`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${s.valueColor}`}>
+                  {s.value}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1">{s.sub}</div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
 
-        <Card hover>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <Badge variant="outline" size="sm">Curriculum</Badge>
-            </div>
-            <CardTitle className="mt-3">My Enrolled Courses</CardTitle>
-            <CardDescription>
-              Access syllabus topics, assigned documents, and course materials.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Link to="/student/courses">
-              <Button variant="ghost" size="sm" className="w-full justify-between" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                View Courses
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card hover>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
-                <History className="w-5 h-5" />
-              </div>
-              <Badge variant="outline" size="sm">Past QA</Badge>
-            </div>
-            <CardTitle className="mt-3">Question History</CardTitle>
-            <CardDescription>
-              Review past explanations, verified claims, and hypergraph references.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Link to="/student/history">
-              <Button variant="ghost" size="sm" className="w-full justify-between" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                View History
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card hover>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5" />
-              </div>
-              <Badge variant="success" size="sm">Mastery</Badge>
-            </div>
-            <CardTitle className="mt-3">Learning Progress</CardTitle>
-            <CardDescription>
-              Track your concept grounding rates, course mastery, and question topics.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Link to="/student/progress">
-              <Button variant="ghost" size="sm" className="w-full justify-between" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                View Progress
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      {/* Module Cards Grid */}
+      <div>
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
+          Your Learning Tools
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {modules.map((mod, idx) => {
+            const Icon = mod.icon;
+            return (
+              <Link key={idx} to={mod.to} className="group block">
+                <Card hover className="h-full">
+                  <CardHeader className="border-b-0 pb-2">
+                    <div className="flex items-center justify-between">
+                      <div
+                        className={`w-11 h-11 rounded-2xl ${mod.iconBg} flex items-center justify-center transition-transform duration-300 group-hover:scale-110`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <Badge variant={mod.badgeVariant} size="sm">
+                        {mod.badge}
+                      </Badge>
+                    </div>
+                    <CardTitle className="mt-4 group-hover:text-indigo-700 transition-colors">
+                      {mod.title}
+                    </CardTitle>
+                    <CardDescription>{mod.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="pt-2">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 group-hover:gap-2.5 transition-all">
+                      {mod.cta} <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

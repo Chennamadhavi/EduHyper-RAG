@@ -69,3 +69,6 @@ frontend/tsconfig.tsbuildinfo
 # Uploaded course documents - keep locally, not in Git
 data/**/*.pdf
 data/**/*.PDF
+
+# Local tunnel binary
+cloudflared.exe

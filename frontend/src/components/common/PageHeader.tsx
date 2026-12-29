@@ -21,18 +21,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`mb-6 pb-4 border-b border-slate-200/80 ${className}`}>
+    <div className={`mb-7 pb-5 border-b border-slate-200/70 ${className}`}>
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav className="flex items-center space-x-1.5 text-xs text-slate-500 mb-2">
+        <nav className="flex items-center space-x-1.5 text-xs text-slate-500 mb-2.5">
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={idx}>
-              {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
+              {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-300" />}
               {crumb.path ? (
-                <Link to={crumb.path} className="hover:text-blue-600 transition-colors">
+                <Link to={crumb.path} className="hover:text-indigo-600 transition-colors font-medium">
                   {crumb.label}
                 </Link>
               ) : (
-                <span className="text-slate-800 font-medium">{crumb.label}</span>
+                <span className="text-slate-700 font-semibold">{crumb.label}</span>
               )}
             </React.Fragment>
           ))}
@@ -41,12 +41,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{title}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
+              {title}
+            </h1>
             {badge}
           </div>
           {description && (
-            <p className="text-sm text-slate-500 mt-1 max-w-2xl">{description}</p>
+            <p className="text-sm text-slate-500 mt-1.5 max-w-2xl leading-relaxed">{description}</p>
           )}
         </div>
 

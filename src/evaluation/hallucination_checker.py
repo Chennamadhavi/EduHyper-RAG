@@ -78,10 +78,10 @@ class HallucinationChecker:
             return AnswerVerificationReport(
                 answer=answer_text,
                 claims=[],
-                support_score=1.0,
+                support_score=0.0,
                 unsupported_claims_count=0,
-                decision="ACCEPT",
-                feedback="Answer is an explicit, grounded refusal due to insufficient evidence.",
+                decision="INSUFFICIENT",
+                feedback="Question cannot be answered: insufficient evidence found in the selected document.",
             )
 
         # 1. Extract atomic claims from answer text

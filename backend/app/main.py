@@ -5,10 +5,12 @@ and mounts interactive Swagger / OpenAPI documentation.
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.health import router as health_router
 from backend.app.api.auth import router as auth_router
@@ -27,6 +29,11 @@ logger = get_logger("fastapi_app")
 async def lifespan(app: FastAPI):
     """Lifecycle hook for startup and shutdown procedures."""
     logger.info(f"Starting {settings.app_name} v{settings.app_version} [{settings.app_env.upper()}]")
+    try:
+        from src.auth.authenticator import seed_demo_data
+        seed_demo_data()
+    except Exception as exc:
+        logger.warning(f"Skipping automatic demo seed: {exc}")
     yield
     logger.info(f"Shutting down {settings.app_name}")
 
@@ -99,15 +106,42 @@ def create_app() -> FastAPI:
     app.include_router(hypergraph_router, prefix=f"{settings.api_prefix}/hypergraph", tags=["Hypergraph Explorer"])
     app.include_router(analytics_router, prefix=f"{settings.api_prefix}/analytics", tags=["Analytics & Progress"])
 
-    @app.get("/", tags=["Root"])
-    def root():
-        """Root welcome redirect / status."""
-        return {
-            "message": f"Welcome to {settings.app_name}",
-            "version": settings.app_version,
-            "docs": "/docs" if not settings.is_production() else "Disabled in production",
-            "health": f"{settings.api_prefix}/health",
-        }
+    # =========================================================================
+    # Serve Built React Frontend (Single-Origin SPA Hosting)
+    # =========================================================================
+    frontend_dist = settings.project_root / "frontend" / "dist"
+    assets_dir = frontend_dist / "assets"
+
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend_assets")
+
+    if (frontend_dist / "index.html").is_file():
+        dist_resolved = frontend_dist.resolve()
+
+        @app.get("/", include_in_schema=False)
+        def serve_spa_root():
+            return FileResponse(str(frontend_dist / "index.html"))
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa_fallback(full_path: str):
+            # Never swallow API or OpenAPI documentation routes
+            if full_path.startswith(("api/", "docs", "redoc", "openapi.json")) or full_path == "api":
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+            # Serve existing static file inside dist (favicon, robots.txt, etc.) safely
+            candidate = (frontend_dist / full_path).resolve()
+            if candidate.is_file() and candidate.is_relative_to(dist_resolved):
+                return FileResponse(str(candidate))
+            return FileResponse(str(frontend_dist / "index.html"))
+    else:
+        @app.get("/", tags=["Root"])
+        def root():
+            """Root welcome redirect / status."""
+            return {
+                "message": f"Welcome to {settings.app_name}",
+                "version": settings.app_version,
+                "docs": "/docs" if not settings.is_production() else "Disabled in production",
+                "health": f"{settings.api_prefix}/health",
+            }
 
     return app
 

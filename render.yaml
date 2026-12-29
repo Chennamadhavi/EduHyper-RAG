@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: eduhyperrag
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LLM_MODEL_NAME
+        value: gemini-2.5-flash
+      - key: LLM_API_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true

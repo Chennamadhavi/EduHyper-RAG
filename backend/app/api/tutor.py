@@ -95,10 +95,18 @@ async def ask_ai_tutor(
         exp_report = exp_engine.generate_explanation(verified_state, answer_result, ver_report)
 
         # Extract metrics
-        confidence_level = getattr(exp_report, "confidence_level", "Medium")
-        support_score = float(getattr(ver_report, "support_score", 1.0))
-        decision = getattr(ver_report, "decision", "VERIFIED")
-        reasoning = verified_state.get("verification_reasoning", "Evidence verified from knowledge base.")
+        answer_text = answer_result.get("answer", "")
+        is_refusal = "insufficient evidence" in answer_text.lower()
+        if is_refusal:
+            confidence_level = "Low"
+            support_score = 0.0
+            decision = "INSUFFICIENT"
+            reasoning = "The requested information is not present in the selected document."
+        else:
+            confidence_level = getattr(exp_report, "confidence_level", "Medium")
+            support_score = float(getattr(ver_report, "support_score", 1.0))
+            decision = getattr(ver_report, "decision", "VERIFIED")
+            reasoning = verified_state.get("verification_reasoning", "Evidence verified from knowledge base.")
 
         # 6. Record interaction in database
         record_qa_history(

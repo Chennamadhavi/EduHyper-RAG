@@ -1,0 +1,17 @@
+.git
+.venv
+.venv-1
+__pycache__
+*.pyc
+.pytest_cache
+.env
+.env.*
+frontend/node_modules
+frontend/dist
+data/raw/*
+data/processed/*
+data/chunks/*
+data/knowledge_base/*
+data/courses/*
+data/*.db
+*.log

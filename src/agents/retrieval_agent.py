@@ -225,9 +225,9 @@ class RetrievalAgentNode:
                 self.hybrid_retriever.retrieve(
                     query=search_query,
 
-                    top_k_semantic=3,
+                    top_k_semantic=6,
 
-                    top_k_hyperedges=4,
+                    top_k_hyperedges=5,
 
                     # -------------------------------------------------
                     # IMPORTANT:
@@ -253,9 +253,8 @@ class RetrievalAgentNode:
                 "RETRIEVAL_ERROR"
             )
 
-            new_state["retrieval_error"] = str(
-                exc
-            )
+            new_state["retrieval_error"] = "Empty user query. Retrieval cannot continue."
+            
 
             return new_state
 

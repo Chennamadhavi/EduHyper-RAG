@@ -17,90 +17,57 @@ The workflow supports:
 - Subject/domain-independent retrieval
 - Document-specific hypergraph retrieval
 """
+"""
+LangGraph Workflow for Agentic Evidence Verification.
+"""
 
 from typing import Optional
 
-from langgraph.graph import END, StateGraph
+from langgraph.graph import StateGraph, END
 
-from src.agents.retrieval_agent import RetrievalAgentNode
+from src.utils.logger import get_logger
 from src.agents.state import VerificationAgentState
+from src.agents.retrieval_agent import RetrievalAgentNode
 from src.agents.verification_agent import VerificationAgentNode
 from src.retrieval.hybrid_retriever import HybridRetriever
-from src.utils.logger import get_logger
-
 
 logger = get_logger("verification_graph")
 
-
-# ============================================================
-# CONDITIONAL ROUTING
-# ============================================================
-
-
-def should_continue(
-    state: VerificationAgentState,
-) -> str:
+def should_continue(state: VerificationAgentState) -> str:
     """
-    Decide whether the workflow should finish or perform
-    another retrieval pass.
-
-    Routing rules:
-
-    1. If evidence is sufficient -> END.
-    2. If maximum iterations reached -> END.
-    3. Otherwise -> retrieval for another evidence pass.
+    Controls whether the verification workflow should continue.
     """
 
-    is_sufficient = state.get(
-        "is_sufficient",
-        False,
-    )
-
-    iteration_count = state.get(
-        "iteration_count",
-        0,
-    )
-
-    max_iterations = state.get(
-        "max_iterations",
-        2,
-    )
-
-    # --------------------------------------------------------
-    # Evidence is sufficient
-    # --------------------------------------------------------
-
-    if is_sufficient:
-
-        logger.info(
-            "Routing decision: END "
-            "(Evidence Verified Sufficient)"
+    # Stop if retrieval failed or the query was empty.
+    if state.get("retrieval_error"):
+        logger.warning(
+            "Stopping verification workflow because retrieval failed."
         )
-
         return END
 
-    # --------------------------------------------------------
-    # Safety limit
-    # --------------------------------------------------------
+    # Stop when sufficient evidence is available.
+    if state.get("is_sufficient", False):
+        return END
 
+    iteration_count = int(
+        state.get("iteration_count", 0)
+    )
+
+    max_iterations = int(
+        state.get("max_iterations", 2)
+    )
+
+    # Stop when the maximum number of retrieval passes is reached.
     if iteration_count >= max_iterations:
-
-        logger.info(
-            "Routing decision: END "
-            f"(Maximum iterations "
-            f"{max_iterations} reached)"
+        logger.warning(
+            f"Maximum retrieval iterations reached: "
+            f"{iteration_count}/{max_iterations}"
         )
-
         return END
-
-    # --------------------------------------------------------
-    # More evidence required
-    # --------------------------------------------------------
 
     logger.info(
-        "Routing decision: RETRIEVAL "
-        f"(Iterative re-retrieval pass "
-        f"{iteration_count + 1})"
+        f"Continuing retrieval: "
+        f"{iteration_count}/{max_iterations}"
     )
 
     return "retrieval"
